@@ -1,0 +1,163 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Давление жидкостей — модели</title><style>*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:#FBFAF6;color:#17262D}
+header{padding:26px 20px 12px;border-bottom:1px solid #E4E0D6}h1{margin:0 0 6px;font-size:26px}.sub{color:#5b6b73;font-size:14px}
+main{max-width:960px;margin:0 auto;padding:18px}
+h2{font-size:20px;margin:24px 0 10px;color:#17697F}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}
+button:hover{border-color:#B8471C;color:#B8471C}button.on{background:#17262D;color:#fff;border-color:#17262D}
+.card{background:#fff;border:1px solid #E4E0D6;border-radius:12px;padding:14px;margin-bottom:10px}
+.f{font-family:ui-monospace,Consolas,monospace;font-size:16px;color:#17697F;margin:4px 0}
+.n{font-size:13px;color:#5b6b73}
+.q{font-size:15px;margin-bottom:8px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.opts button{font:inherit;cursor:pointer;border:1px solid #E4E0D6;background:#fff;border-radius:10px;padding:7px 12px}
+.opts button:hover{border-color:#B8471C;color:#B8471C}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;margin:10px 0}
+input[type=range]{width:180px}
+canvas{display:block;margin:0 auto;background:#fff;border:1px solid #E4E0D6;border-radius:12px}
+input{font:inherit;padding:8px 10px;border:1px solid #E4E0D6;border-radius:10px;background:#fff}
+.fb{font-size:14px;margin-top:8px;display:none;background:#f4f2ec;border-radius:8px;padding:8px 10px}.fb.show{display:block}
+.ok{color:#2E7D5B;font-weight:600}.bad{color:#B8471C;font-weight:600}
+.score{font-size:14px;color:#5b6b73;margin:6px 0 12px}.score b{color:#17262D}
+.bar{height:8px;background:#E4E0D6;border-radius:4px;margin:8px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:#2E7D5B;width:0%;transition:width .3s}
+.readout{font-size:16px;text-align:center;margin:8px 0}.readout b{color:#17697F}</style></head>
+<body><header><h1>Давление жидкостей и газов</h1><div class="sub">Гидростатическое давление, закон Паскаля, communicatevessels — интерактивные модели и 18 задач.</div></header>
+<main><div class="tabs" id="tabs"></div><div id="content"></div></main>
+<script>
+var tabs=document.getElementById('tabs'),content=document.getElementById('content');
+var tabsData=['Давление','Закон Паскаля','Сообщающиеся сосуды','Задачи'];var cur=0;
+function renderTabs(){tabs.innerHTML='';tabsData.forEach(function(n,i){var b=document.createElement('button');b.textContent=n;b.className=(i===cur?'on':'');b.onclick=function(){cur=i;render();};tabs.appendChild(b);});}
+var W=560,H=360;
+function render(){renderTabs();var c=content;c.innerHTML='';
+ if(cur===0){var d=document.createElement('div');d.innerHTML='<h2>Гидростатическое давление: p = ρgh</h2>';
+  d.innerHTML+='<div class="card"><b>Формула</b><div class="f">p = ρ·g·h</div><div class="n">ρ — плотность жидкости (вода 1000 кг/м³), g = 10 Н/кг, h — глубина. Давление зависит только от глубины и плотности, НЕ от формы сосуда.</div></div>';
+  var row=document.createElement('div');row.className='row';
+  row.innerHTML='<label>глубина h: <input id="h" type="range" min="0" max="10" step="1" value="4"> <span id="hv">4 м</span></label><label>жидкость: <select id="liq"><option value="1000">Вода</option><option value="800">Масло</option><option value="13600">Ртуть</option></select></label>';
+  d.appendChild(row);
+  var read=document.createElement('div');read.className='readout';read.id='rd';d.appendChild(read);
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  function draw(){var h=+document.getElementById('h').value,rho=+document.getElementById('liq').value;
+   document.getElementById('hv').textContent=h+' м';
+   var p=rho*10*h;
+   document.getElementById('rd').innerHTML='Давление на дне: <b>'+p.toLocaleString('ru')+' Па</b> ('+(p/1000).toFixed(1)+' кПа)';
+   ctx.clearRect(0,0,W,H);
+   // сосуд
+   ctx.strokeStyle='#5b6b73';ctx.lineWidth=2;
+   ctx.strokeRect(140,40,280,280);
+   // жидкость
+   var colors={1000:'rgba(23,105,127,0.35)',800:'rgba(184,135,11,0.35)',13600:'rgba(91,107,115,0.5)'};
+   ctx.fillStyle=colors[rho];ctx.fillRect(142,42,276,276);
+   // стрелка давления на дно
+   var len=Math.min(120,p/200);
+   ctx.strokeStyle='#B8471C';ctx.lineWidth=4;
+   ctx.beginPath();ctx.moveTo(280,320);ctx.lineTo(280,320-len);ctx.stroke();
+   ctx.beginPath();ctx.moveTo(280,320-len);ctx.lineTo(274,320-len+10);ctx.lineTo(286,320-len+10);ctx.closePath();ctx.fillStyle='#B8471C';ctx.fill();
+   ctx.fillStyle='#5b6b73';ctx.font='13px sans-serif';ctx.fillText('h='+h+' м',290,180);
+   ctx.fillText('ρ='+rho+' кг/м³',150,60);
+  }
+  document.getElementById('h').oninput=draw;document.getElementById('liq').onchange=draw;draw();c.appendChild(d);}
+ else if(cur===1){var d=document.createElement('div');d.innerHTML='<h2>Закон Паскаля: поршень</h2>';
+  d.innerHTML+='<div class="card"><b>Суть</b><div class="n">Давление, приложенное к жидкости, передаётся во все стороны одинаково. Поэтому малая сила на малый поршень создаёт большое давление → большой поршень даёт большую силу. Так работает гидравлический пресс.</div></div>';
+  var row=document.createElement('div');row.className='row';
+  row.innerHTML='<label>сила на малый поршень: <input id="f1" type="range" min="10" max="200" step="10" value="50"> <span id="f1v">50 Н</span></label><label>площади S1:S2 = <select id="ratio"><option value="1">1:1</option><option value="5">1:5</option><option value="10">1:10</option></select></label>';
+  d.appendChild(row);
+  var read=document.createElement('div');read.className='readout';read.id='rd2';d.appendChild(read);
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  function draw(){var f1=+document.getElementById('f1').value,ratio=+document.getElementById('ratio').value;
+   document.getElementById('f1v').textContent=f1+' Н';
+   var f2=f1*ratio;
+   document.getElementById('rd2').innerHTML='Сила на большом поршне: <b>'+f2+' Н</b> (во '+ratio+' раз больше)';
+   ctx.clearRect(0,0,W,H);
+   // жидкость
+   ctx.fillStyle='rgba(23,105,127,0.3)';ctx.fillRect(60,200,440,120);
+   // малый поршень
+   var h1=100/f1*2;
+   ctx.fillStyle='#17262D';ctx.fillRect(120,200-h1,40,h1);
+   // большой поршень
+   var h2=Math.min(140,100/f1*2*ratio);
+   ctx.fillStyle='#17262D';ctx.fillRect(380,200-h2,70,h2);
+   // стрелки сил
+   ctx.strokeStyle='#B8471C';ctx.lineWidth=3;
+   ctx.beginPath();ctx.moveTo(140,200-h1);ctx.lineTo(140,200-h1-30);ctx.stroke();
+   ctx.fillStyle='#B8471C';ctx.font='13px sans-serif';ctx.fillText(f1+' Н',110,200-h1-35);
+   ctx.strokeStyle='#2E7D5B';
+   ctx.beginPath();ctx.moveTo(415,200-h2);ctx.lineTo(415,200-h2-40);ctx.stroke();
+   ctx.fillStyle='#2E7D5B';ctx.fillText(f2+' Н',390,200-h2-45);
+   ctx.fillStyle='#5b6b73';ctx.fillText('S1',125,230);ctx.fillText('S2',400,230);
+  }
+  document.getElementById('f1').oninput=draw;document.getElementById('ratio').onchange=draw;draw();c.appendChild(d);}
+ else if(cur===2){var d=document.createElement('div');d.innerHTML='<h2>Сообщающиеся сосуды</h2>';
+  d.innerHTML+='<div class="card"><b>Закон</b><div class="n">В сообщающихся сосудах жидкость устанавливается на ОДНОЙ высоте — независимо от формы и толщины сосудов. Исключение: жидкости разной плотности — entonces высоты обратно пропорциональны плотностям.</div></div>';
+  var row=document.createElement('div');row.className='row';
+  row.innerHTML='<label>форма левого сосуда: <select id="shape"><option value="straight">прямой</option><option value="wide">широкий</option><option value="narrow">узкий</option></select></label>';
+  d.appendChild(row);
+  var cv=document.createElement('canvas');cv.width=W;cv.height=H;d.appendChild(cv);
+  var ctx=cv.getContext('2d');
+  function draw(){var shape=document.getElementById('shape').value;
+   ctx.clearRect(0,0,W,H);
+   // уровень жидкости — одинаковый
+   var level=180;
+   ctx.fillStyle='rgba(23,105,127,0.35)';
+   if(shape==='straight'){ctx.fillRect(120,level,60,140);ctx.fillRect(380,level,60,140);}
+   else if(shape==='wide'){ctx.fillRect(80,level,140,140);ctx.fillRect(340,level,140,140);}
+   else{ctx.fillRect(140,level,30,140);ctx.fillRect(400,level,30,140);}
+   // соединительная труба
+   ctx.fillRect(120,300,320,20);
+   // линия уровня
+   ctx.strokeStyle='#B8471C';ctx.lineWidth=2;ctx.setLineDash([6,4]);
+   ctx.beginPath();ctx.moveTo(60,level);ctx.lineTo(500,level);ctx.stroke();ctx.setLineDash([]);
+   ctx.fillStyle='#B8471C';ctx.font='13px sans-serif';ctx.fillText('один уровень',230,level-8);
+   ctx.fillStyle='#5b6b73';ctx.fillText('форма не влияет на высоту',180,330);
+  }
+  document.getElementById('shape').onchange=draw;draw();c.appendChild(d);}
+ else{var d=document.createElement('div');d.innerHTML='<h2>18 задач</h2>';
+  d.innerHTML+='<div class="bar"><i id="pbar"></i></div><div class="score">Решено: <b id="done">0</b> из 18</div>';
+  var T=[
+   {q:'Давление воды на глубине 5 м? (ρ=1000, g=10)',a:50000,u:'Па',sol:'p = 1000·10·5 = 50000 Па = 50 кПа.'},
+   {q:'Давление на глубине 2 м? (вода)',a:20000,u:'Па',sol:'20000 Па.'},
+   {q:'Плотность ртути 13600. Давление на глубине 1 м?',a:136000,u:'Па',sol:'136000 Па.'},
+   {q:'Закон Паскаля: давление передаётся...',opts:['во все стороны одинаково','только вниз','только вверх'],ans:0,why:'Во все стороны одинаково.'},
+   {q:'Гидравлический пресс: S1:S2 = 1:10, сила 50 Н. Сила на S2?',a:500,u:'Н',sol:'50·10 = 500 Н.'},
+   {q:'Сообщающиеся сосуды: жидкость установится...',opts:['на одной высоте','по-разному','зависит от формы'],ans:0,why:'На одной высоте, независимо от формы.'},
+   {q:'Давление атмосферы на уровне моря ≈',a:100000,u:'Па',sol:'≈ 100 кПа (101325 Па).'},
+   {q:'Давление воды на глубине 10 м?',a:100000,u:'Па',sol:'100000 Па = 1 атм.'},
+   {q:'От чего зависит гидростатическое давление?',opts:['от глубины и плотности','от формы сосуда','от площади дна'],ans:0,why:'Только от глубины и плотности ρ.'},
+   {q:'Масло (ρ=800) на глубине 5 м. Давление?',a:40000,u:'Па',sol:'800·10·5 = 40000 Па.'},
+   {q:'Почему плотники видят уровень по воде в трубке?',opts:['закон сообщ. сосудов','закон Паскаля','архимед'],ans:0,why:'Жидкость на одной высоте.'},
+   {q:'Давление на дно сосуда разной формы при одинаковой глубине...',opts:['одинаковое','разное','зависит от формы'],ans:0,why:'Одинаковое — гидростатический парадокс.'},
+   {q:'Глубина 3 м, ртуть. Давление?',a:408000,u:'Па',sol:'13600·10·3 = 408000 Па.'},
+   {q:'Поршень S1=10 см², S2=100 см², сила 20 Н. Сила на S2?',a:200,u:'Н',sol:'Отношение площадей 1:10 → 200 Н.'},
+   {q:'Давление в газе при сжатии объёма...',opts:['растёт','уменьшается','не меняется'],ans:0,why:'Закон Бойля-Мариотта.'},
+   {q:'Единица измерения давления в СИ:',a:1,u:'',sol:'Паскаль (Па) = Н/м². Введи 1.'},
+   {q:'Давление жидкости зависит от массы жидкости?',opts:['нет','да','иногда'],ans:0,why:'Нет — только от глубины и плотности.'},
+   {q:'Почему в шланге уровень воды поднимается?',opts:['сообщающиеся сосуды','давление воздуха','поверхностное натяжение'],ans:0,why:'Закон сообщ. сосудов.'}
+  ];
+  var done=0;
+  T.forEach(function(t,i){var x=document.createElement('div');x.className='card';
+   var isChoice=Array.isArray(t.opts);
+   var html='<div class="q"><b>'+(i+1)+'.</b> '+t.q+'</div>';
+   if(isChoice){html+='<div class="opts"></div>';}
+   else{html+='<div class="row"><input placeholder="ответ" size="9"><span style="color:#5b6b73;font-size:14px">'+(t.u||'')+'</span><button>Проверить</button><button class="sol">Решение</button></div>';}
+   html+='<div class="fb"></div>';
+   x.innerHTML=html;
+   var fb=x.querySelector('.fb');
+   if(isChoice){
+    var opts=x.querySelector('.opts');
+    t.opts.forEach(function(o,j){var b=document.createElement('button');b.textContent=o;b.onclick=function(){var ok=j===t.ans;if(ok)done++;
+     fb.innerHTML=(ok?'<span class="ok">Верно!</span> ':'<span class="bad">Неверно.</span> ')+t.why;fb.classList.add('show');
+     document.getElementById('done').textContent=done;document.getElementById('pbar').style.width=(done/18*100)+'%';};opts.appendChild(b);});
+   }else{
+    var inp=x.querySelector('input'),btns=x.querySelectorAll('button');
+    btns[0].onclick=function(){var v=parseFloat(inp.value.replace(',','.'));if(isNaN(v)){fb.textContent='Введи число.';fb.classList.add('show');return;}
+     if(Math.abs(v-t.a)<Math.max(0.05,Math.abs(t.a)*0.02)){fb.innerHTML='<span class="ok">Верно!</span> '+t.sol;done++;document.getElementById('done').textContent=done;document.getElementById('pbar').style.width=(done/18*100)+'%';}
+     else{fb.innerHTML='<span class="bad">Неверно.</span> Правильный ответ: '+t.a+(t.u?' '+t.u:'')+'. '+t.sol;}
+     fb.classList.add('show');};
+    btns[1].onclick=function(){fb.innerHTML='<b>Решение.</b> '+t.sol;fb.classList.add('show');};
+   }
+   d.appendChild(x);});
+  c.appendChild(d);}
+}
+render();
+<\/script></body></html>
