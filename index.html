@@ -21,7 +21,7 @@ input{font:inherit;padding:8px 10px;border:1px solid #E4E0D6;border-radius:10px;
 .score{font-size:14px;color:#5b6b73;margin:6px 0 12px}.score b{color:#17262D}
 .bar{height:8px;background:#E4E0D6;border-radius:4px;margin:8px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:#2E7D5B;width:0%;transition:width .3s}
 .readout{font-size:16px;text-align:center;margin:8px 0}.readout b{color:#17697F}</style></head>
-<body><header><h1>Давление жидкостей и газов</h1><div class="sub">Гидростатическое давление, закон Паскаля, communicatevessels — интерактивные модели и 18 задач.</div></header>
+<body><header><h1>Давление жидкостей и газов</h1><div class="sub">Гидростатическое давление, закон Паскаля, сообщающиеся сосуды — интерактивные модели и 18 задач.</div></header>
 <main><div class="tabs" id="tabs"></div><div id="content"></div></main>
 <script>
 var tabs=document.getElementById('tabs'),content=document.getElementById('content');
@@ -89,7 +89,7 @@ function render(){renderTabs();var c=content;c.innerHTML='';
   }
   document.getElementById('f1').oninput=draw;document.getElementById('ratio').onchange=draw;draw();c.appendChild(d);}
  else if(cur===2){var d=document.createElement('div');d.innerHTML='<h2>Сообщающиеся сосуды</h2>';
-  d.innerHTML+='<div class="card"><b>Закон</b><div class="n">В сообщающихся сосудах жидкость устанавливается на ОДНОЙ высоте — независимо от формы и толщины сосудов. Исключение: жидкости разной плотности — entonces высоты обратно пропорциональны плотностям.</div></div>';
+  d.innerHTML+='<div class="card"><b>Закон</b><div class="n">В сообщающихся сосудах жидкость устанавливается на ОДНОЙ высоте — независимо от формы и толщины сосудов. Исключение: жидкости разной плотности — высоты столбов обратно пропорциональны плотностям.</div></div>';
   var row=document.createElement('div');row.className='row';
   row.innerHTML='<label>форма левого сосуда: <select id="shape"><option value="straight">прямой</option><option value="wide">широкий</option><option value="narrow">узкий</option></select></label>';
   d.appendChild(row);
